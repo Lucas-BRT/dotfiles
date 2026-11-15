@@ -37,3 +37,22 @@ for f in ~/.codex/AGENTS.md ~/.gemini/GEMINI.md ~/.config/opencode/AGENTS.md; do
     printf '%s\n%s\n' "$M" "$rules" > "$f"; echo "ok: $f"
   else echo "AVISO: $f existe e não é gerenciado, não alterado"; fi
 done
+
+# --- Rust: sccache + build-dir compartilhado -------------------------------
+# Config só é escrita se o arquivo não existir ou já for gerenciado por este script.
+base=~/.cache/cargo-build
+if [ ! -d "$base" ]; then
+  mkdir -p ~/.cache
+  # btrfs: subvolume próprio, fica fora dos snapshots do /home (o build reescreve GBs).
+  if [ "$(stat -f -c %T ~/.cache)" = btrfs ]; then btrfs subvolume create "$base" >/dev/null; else mkdir -p "$base"; fi
+fi
+mkdir -p "$base/shared" "$base/sccache"
+install_cfg() { # origem destino marcador
+  local src=$1 dst=$2 m=$3
+  mkdir -p "$(dirname "$dst")"
+  if [ ! -e "$dst" ] || [ "$(head -1 "$dst")" = "$m" ]; then sed "s|@HOME@|$HOME|g" "$src" > "$dst"; echo "ok: $dst"
+  else echo "AVISO: $dst existe e não é gerenciado, não alterado"; fi
+}
+install_cfg rust/cargo-config.toml ~/.cargo/config.toml '# managed by dotfiles/sync.sh: cargo'
+install_cfg rust/sccache-config ~/.config/sccache/config '# managed by dotfiles/sync.sh: sccache'
+./rust/install-sccache.sh
