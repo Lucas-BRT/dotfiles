@@ -11,3 +11,29 @@ for dst in ~/.claude/skills ~/.agents/skills ~/.gemini/config/skills ~/.gemini/a
   done
   echo "ok: $dst"
 done
+
+# --- chisle sempre ligado -------------------------------------------------
+# Regras = corpo de skills/chisle/SKILL.md sem o frontmatter.
+M='<!-- managed by dotfiles/sync.sh: chisle -->'
+rules=$(awk 'f{print} /^---$/{c++; if(c==2)f=1}' skills/chisle/SKILL.md)
+
+# Claude Code: hook SessionStart imprime as regras (cobre startup, resume, clear e compact).
+mkdir -p ~/.claude && printf '%s\n' "$rules" > ~/.claude/chisle-rules.md
+python3 -I - <<'P'
+import json,os
+p=os.path.expanduser("~/.claude/settings.json"); d=json.load(open(p))
+cmd="cat "+os.path.expanduser("~/.claude/chisle-rules.md")
+ss=d.setdefault("hooks",{}).setdefault("SessionStart",[])
+if not any(h.get("command")==cmd for g in ss for h in g.get("hooks",[])):
+    ss.append({"hooks":[{"type":"command","command":cmd}]})
+    json.dump(d,open(p,"w"),indent=2); open(p,"a").write("\n"); print("ok: hook SessionStart (claude)")
+else: print("ok: hook já presente (claude)")
+P
+
+# Codex, Gemini, OpenCode: arquivo de instrução global (não sobrescreve arquivo que não é nosso).
+for f in ~/.codex/AGENTS.md ~/.gemini/GEMINI.md ~/.config/opencode/AGENTS.md; do
+  [ -d "$(dirname "$f")" ] || continue
+  if [ ! -e "$f" ] || [ "$(head -1 "$f")" = "$M" ]; then
+    printf '%s\n%s\n' "$M" "$rules" > "$f"; echo "ok: $f"
+  else echo "AVISO: $f existe e não é gerenciado, não alterado"; fi
+done
