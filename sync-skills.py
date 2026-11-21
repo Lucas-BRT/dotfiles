@@ -84,10 +84,12 @@ def main():
                 if destination.exists() or destination.is_symlink():
                     archive(destination)
                 staged.rename(destination)
-    synced = home / ".claude/skills/synced"
-    if synced.is_dir() and not synced.is_symlink():
-        for entry in sorted(synced.glob("*/*")):
-            if entry.name not in ALLOWED and (entry / "SKILL.md").is_file():
+        synced = root / "synced"
+        if synced.is_dir() and synced.resolve() == synced:
+            for entry in sorted(synced.glob("*/*")):
+                if (entry.parent.is_symlink() or entry.name in ALLOWED
+                        or not (entry / "SKILL.md").is_file()):
+                    continue
                 archive(entry)
 
     builtin = home / ".gemini/antigravity-cli/builtin/skills"

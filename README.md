@@ -11,7 +11,7 @@ os aplicativos separadamente para poder usar suas ferramentas.
 - `./sync.sh` instala as skills e aplica as configurações de Chisle e Rust.
 
 O instalador trabalha nas pastas globais de usuário e arquiva cópias extras
-sincronizadas do Claude. No Codex, desativa as skills extras descobertas pelo
+sincronizadas nas pastas globais dos agentes. No Codex, desativa as skills extras descobertas pelo
 app server, preservando os plugins. Também arquiva skills fora da lista no
 diretório local de skills internas do Antigravity CLI. O Antigravity pode
 recriá-las numa atualização. Checkouts de projetos são independentes.
