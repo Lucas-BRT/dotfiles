@@ -8,6 +8,8 @@ from pathlib import Path
 import shutil
 import tempfile
 
+from codex_skill_policy import apply_codex_policy
+
 ALLOWED = (
     "ai-memory-durable-pages", "ai-memory-handoff",
     "ai-memory-learning-maintenance", "ai-memory-messaging",
@@ -82,6 +84,13 @@ def main():
                 if destination.exists() or destination.is_symlink():
                     archive(destination)
                 staged.rename(destination)
+    synced = home / ".claude/skills/synced"
+    if synced.is_dir() and not synced.is_symlink():
+        for entry in sorted(synced.glob("*/*")):
+            if entry.name not in ALLOWED and (entry / "SKILL.md").is_file():
+                archive(entry)
+
+    apply_codex_policy(home, ALLOWED, args.dry_run, backup)
     if backup.exists():
         print(f"Backup: {backup}")
 

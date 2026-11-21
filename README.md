@@ -10,9 +10,10 @@ os aplicativos separadamente para poder usar suas ferramentas.
   ou fora da lista para `~/.local/state/dotfiles/skill-backups/`.
 - `./sync.sh` instala as skills e aplica as configurações de Chisle e Rust.
 
-O instalador trabalha nas pastas globais de usuário. Skills internas do
-aplicativo, plugins e skills nos checkouts dos projetos têm seus próprios
-ciclos de instalação.
+O instalador trabalha nas pastas globais de usuário e arquiva cópias extras
+sincronizadas do Claude. No Codex, desativa as skills extras descobertas pelo
+app server, preservando os plugins. Skills dos checkouts e internas dos demais
+agentes têm seus próprios ciclos de instalação.
 
 `sync.sh` também deixa o chisle sempre ligado: hook `SessionStart` no Claude Code (`~/.claude/chisle-rules.md`) e arquivo global no Codex (`~/.codex/AGENTS.md`), Gemini (`~/.gemini/GEMINI.md`) e OpenCode (`~/.config/opencode/AGENTS.md`). Arquivos existentes que não são gerenciados por ele não são sobrescritos.
 
