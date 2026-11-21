@@ -1,16 +1,16 @@
 #!/bin/bash
-# Copia skills/* do repositório para as pastas de skills dos agentes desta máquina.
-# Uso: git pull && ./sync.sh
+# Uso: ./sync.sh [--skills-only [--dry-run]]
 set -euo pipefail
 cd "$(dirname "$0")"
-for dst in ~/.claude/skills ~/.agents/skills ~/.gemini/config/skills ~/.gemini/antigravity-cli/skills; do
-  [ -d "$dst" ] || continue   # só agentes instalados
-  for s in skills/*/; do
-    n=$(basename "$s")
-    rsync -a --delete "$s" "$dst/$n/"
-  done
-  echo "ok: $dst"
-done
+if [[ ${1:-} == --skills-only ]]; then
+  shift
+  exec python3 ./sync-skills.py "$@"
+fi
+if (( $# )); then
+  echo "Uso: $0 [--skills-only [--dry-run]]" >&2
+  exit 2
+fi
+python3 ./sync-skills.py
 
 # --- chisle sempre ligado -------------------------------------------------
 # Regras = corpo de skills/chisle/SKILL.md sem o frontmatter.
@@ -21,7 +21,7 @@ rules=$(awk 'f{print} /^---$/{c++; if(c==2)f=1}' skills/chisle/SKILL.md)
 mkdir -p ~/.claude && printf '%s\n' "$rules" > ~/.claude/chisle-rules.md
 python3 -I - <<'P'
 import json,os
-p=os.path.expanduser("~/.claude/settings.json"); d=json.load(open(p))
+p=os.path.expanduser("~/.claude/settings.json"); d=json.load(open(p)) if os.path.exists(p) else {}
 cmd="cat "+os.path.expanduser("~/.claude/chisle-rules.md")
 ss=d.setdefault("hooks",{}).setdefault("SessionStart",[])
 if not any(h.get("command")==cmd for g in ss for h in g.get("hooks",[])):

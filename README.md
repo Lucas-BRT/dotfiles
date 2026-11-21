@@ -1,14 +1,26 @@
 # dotfiles
 
-Skills de agentes de IA compartilhadas entre o notebook e o PC.
+As skills globais gerenciadas são as seis do ai-memory, `chisle`, `rupicola`
+e `deep-research`. O instalador usa os arquivos versionados em `skills/` e não
+precisa ter o ai-memory ou o Rupicola instalados para copiar as skills. Instale
+os aplicativos separadamente para poder usar suas ferramentas.
 
-- `skills/`: chisle, ui-craft, web-asset-generator, script-blender-automation
-- `sync.sh`: copia para ~/.claude/skills, ~/.agents/skills e as pastas do Gemini/Antigravity que existirem
+- `./sync.sh --skills-only --dry-run` mostra o plano.
+- `./sync.sh --skills-only` instala a lista e move skills globais substituídas
+  ou fora da lista para `~/.local/state/dotfiles/skill-backups/`.
+- `./sync.sh` instala as skills e aplica as configurações de Chisle e Rust.
+
+O instalador trabalha nas pastas globais de usuário. Skills internas do
+aplicativo, plugins e skills nos checkouts dos projetos têm seus próprios
+ciclos de instalação.
 
 `sync.sh` também deixa o chisle sempre ligado: hook `SessionStart` no Claude Code (`~/.claude/chisle-rules.md`) e arquivo global no Codex (`~/.codex/AGENTS.md`), Gemini (`~/.gemini/GEMINI.md`) e OpenCode (`~/.config/opencode/AGENTS.md`). Arquivos existentes que não são gerenciados por ele não são sobrescritos.
 
 `sync.sh` também configura o Rust: `~/.cargo/config.toml` (rustc-wrapper `sccache` e `build.build-dir` compartilhado em `~/.cache/cargo-build/shared`) e `~/.config/sccache/config` (cache em disco, 30 GiB). Em btrfs, `~/.cache/cargo-build` é criado como subvolume, fora dos snapshots do /home. `rust/install-sccache.sh` instala o sccache fixado (v0.19.0) conferindo o sha256. Nada disso entra nos repositórios dos projetos: é configuração de usuário, quem clonar usa o `target/` padrão.
 
-Atualizar uma máquina: `git pull && ./sync.sh`. Alterou uma skill: edite em `skills/`, commit e push, depois `git pull && ./sync.sh` na outra.
+Atualize com `git pull && ./sync.sh --skills-only`. Para atualizar a cópia do
+ai-memory, use `ai-memory install-skills --target-dir "$PWD/skills"`. Para
+atualizar Rupicola, copie seu `SKILL.md` e o diretório `reference/` do checkout
+oficial para `skills/rupicola/`.
 
-Não versionado de propósito: skills do ai-memory (geradas pelo `ai-memory setup`), `~/.claude/skills/synced` (sincronizada pela conta), segredos e configs de agentes.
+Segredos e configurações privadas de agentes ficam fora deste repositório.
