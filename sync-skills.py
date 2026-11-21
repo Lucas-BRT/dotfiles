@@ -90,6 +90,12 @@ def main():
             if entry.name not in ALLOWED and (entry / "SKILL.md").is_file():
                 archive(entry)
 
+    builtin = home / ".gemini/antigravity-cli/builtin/skills"
+    if builtin.is_dir() and builtin.resolve() == builtin:
+        for entry in sorted(builtin.iterdir()):
+            if entry.name not in ALLOWED and (entry / "SKILL.md").is_file():
+                archive(entry)
+
     apply_codex_policy(home, ALLOWED, args.dry_run, backup)
     if backup.exists():
         print(f"Backup: {backup}")

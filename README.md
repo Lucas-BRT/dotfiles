@@ -12,8 +12,9 @@ os aplicativos separadamente para poder usar suas ferramentas.
 
 O instalador trabalha nas pastas globais de usuário e arquiva cópias extras
 sincronizadas do Claude. No Codex, desativa as skills extras descobertas pelo
-app server, preservando os plugins. Skills dos checkouts e internas dos demais
-agentes têm seus próprios ciclos de instalação.
+app server, preservando os plugins. Também arquiva skills fora da lista no
+diretório local de skills internas do Antigravity CLI. O Antigravity pode
+recriá-las numa atualização. Checkouts de projetos são independentes.
 
 `sync.sh` também deixa o chisle sempre ligado: hook `SessionStart` no Claude Code (`~/.claude/chisle-rules.md`) e arquivo global no Codex (`~/.codex/AGENTS.md`), Gemini (`~/.gemini/GEMINI.md`) e OpenCode (`~/.config/opencode/AGENTS.md`). Arquivos existentes que não são gerenciados por ele não são sobrescritos.
 
