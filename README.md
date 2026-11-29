@@ -16,7 +16,7 @@ app server, preservando os plugins. Também arquiva skills fora da lista no
 diretório local de skills internas do Antigravity CLI. O Antigravity pode
 recriá-las numa atualização. Checkouts de projetos são independentes.
 
-`sync.sh` também deixa o chisle sempre ligado: hook `SessionStart` no Claude Code (`~/.claude/chisle-rules.md`) e arquivo global no Codex (`~/.codex/AGENTS.md`), Gemini (`~/.gemini/GEMINI.md`) e OpenCode (`~/.config/opencode/AGENTS.md`). Arquivos existentes que não são gerenciados por ele não são sobrescritos.
+`sync.sh` também deixa o chisle sempre ligado: hook `SessionStart` no Claude Code (`~/.claude/chisle-rules.md`) e arquivo global no Codex (`~/.codex/AGENTS.md`), Gemini (`~/.gemini/GEMINI.md`) e OpenCode (`~/.config/opencode/AGENTS.md`). Arquivos existentes que não são gerenciados por ele não são sobrescritos. Nos arquivos gerenciados, só o bloco do Chisle (entre os marcadores de início e fim) é atualizado por `chisle_block.py`; blocos de outras ferramentas e outros textos são preservados, e o original é copiado para `~/.local/state/dotfiles/backups/`. Se o trecho antigo tiver texto não reconhecido, o arquivo é pulado com um aviso. Teste: `python3 -m unittest discover -s tests`.
 
 `sync.sh` também configura o Rust: `~/.cargo/config.toml` (rustc-wrapper `sccache` e `build.build-dir` compartilhado em `~/.cache/cargo-build/shared`) e `~/.config/sccache/config` (cache em disco, 30 GiB). Em btrfs, `~/.cache/cargo-build` é criado como subvolume, fora dos snapshots do /home. `rust/install-sccache.sh` instala o sccache fixado (v0.19.0) conferindo o sha256. Nada disso entra nos repositórios dos projetos: é configuração de usuário, quem clonar usa o `target/` padrão.
 
