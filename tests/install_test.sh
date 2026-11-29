@@ -17,6 +17,11 @@ run --dry-run >/dev/null
 [[ ! -e $t/home/.claude/CLAUDE.md ]] || fail "dry run wrote files"
 run >/dev/null
 run --check >/dev/null || fail "check after install"
+[[ -x $t/home/.config/furnarius/bin/visual-check.sh ]] || fail "visual check script not installed"
+# shellcheck disable=SC2016 # the backticks are literal Markdown, not a command substitution
+for f in $(grep -oE '`[a-z-]+\.md`' "$repo/AGENTS.md" | tr -d '`' | grep -v '^AGENTS'); do
+  [[ -f $t/home/.config/furnarius/rules/$f ]] || fail "core points to a missing rule file: $f"
+done
 grep -q '@~/.config/furnarius/AGENTS.md' "$t/xdg/tayassu/profiles/claude/c1/CLAUDE.md" || fail "claude profile import"
 grep -q 'keep me' "$t/home/.codex/AGENTS.md" || fail "existing content lost"
 [[ -L $t/xdg/tayassu/profiles/codex/p1/AGENTS.md ]] || fail "symlink replaced"

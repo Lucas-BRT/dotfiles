@@ -19,7 +19,7 @@ END='<!-- furnarius:end -->'
 MODE=${1:-install}
 case $MODE in install|--dry-run|--check|--uninstall) ;; *) sed -n '2,13p' "$0"; exit 2 ;; esac
 
-VERSION=fu-$(cd "$SRC" && cat AGENTS.md rules/*.md | sha256sum | cut -c1-8)
+VERSION=fu-$(cd "$SRC" && cat AGENTS.md rules/*.md bin/*.sh | sha256sum | cut -c1-8)
 STAMP=$(date +%Y%m%d-%H%M%S)
 declare -A SEEN=()
 FAILED=0
@@ -95,7 +95,8 @@ if ((${#TARGETS[@]} == 0)); then
 fi
 
 if [[ $MODE == install ]]; then
-  mkdir -p "$DEST/rules"
+  mkdir -p "$DEST/rules" "$DEST/bin"
+  install -m 755 "$SRC"/bin/*.sh "$DEST/bin/"
   install -m 644 "$SRC/AGENTS.md" "$DEST/AGENTS.md"
   rm -f "$DEST"/rules/*.md
   install -m 644 "$SRC"/rules/*.md "$DEST/rules/"
@@ -137,7 +138,7 @@ for target in "${TARGETS[@]}"; do
 done
 
 if [[ $MODE == --uninstall ]]; then
-  rm -f "$DEST/AGENTS.md" "$DEST"/rules/*.md
+  rm -f "$DEST/AGENTS.md" "$DEST"/rules/*.md "$DEST"/bin/*.sh
   echo "backups kept in $DEST/backups"
 fi
 echo "version $VERSION, ${#TARGETS[@]} targets"

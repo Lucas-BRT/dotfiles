@@ -22,7 +22,8 @@ Files are in `~/.config/furnarius/rules/`. Open the matching one first; do not o
 | When | File |
 | --- | --- |
 | Rust code, workspace, backend, CI or Cargo profiles (tests: `cargo nextest`; `cargo test` only with a stated reason such as doctests) | `rust.md` |
-| Frontend or website (check at 1280, 820 and 390 px; relative units) | `web.md` |
+| Changing markup, CSS or layout (relative units; verify with `~/.config/furnarius/bin/visual-check.sh`) | `frontend.md` |
+| Creating a project website, or its Dockerfile, compose or deploy | `website.md` |
 | COSMIC / libcosmic UI | `cosmic.md` |
 | Git setup, hooks, branch protection | `git.md` |
 | Adding or upgrading versions | `versions.md` |

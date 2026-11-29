@@ -5,5 +5,5 @@ if ! shellcheck --version >/dev/null 2>&1; then
     echo "pre-push: shellcheck is required" >&2
     exit 1
 fi
-shellcheck install.sh tests/install_test.sh .githooks/*
+shellcheck install.sh bin/*.sh tests/install_test.sh .githooks/*
 bash tests/install_test.sh
