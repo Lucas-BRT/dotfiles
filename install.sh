@@ -87,6 +87,13 @@ block() {
   printf '%s\n' "$END"
 }
 
+# Without targets every mode would "succeed" while doing nothing, and --uninstall
+# would delete the rules that installed blocks still point to.
+if ((${#TARGETS[@]} == 0)); then
+  echo "error: no supported agent found on PATH (claude, codex, opencode, agy, gemini, copilot); nothing was changed" >&2
+  exit 1
+fi
+
 if [[ $MODE == install ]]; then
   mkdir -p "$DEST/rules"
   install -m 644 "$SRC/AGENTS.md" "$DEST/AGENTS.md"

@@ -28,4 +28,15 @@ cmp -s "$t/orig" "$t/home/.codex/AGENTS.md" || fail "uninstall did not restore t
 printf '<!-- furnarius:begin broken\nimportant\n' >"$t/home/.codex/AGENTS.md"
 if run >/dev/null; then fail "unbalanced markers accepted"; fi
 grep -q important "$t/home/.codex/AGENTS.md" || fail "unbalanced file was modified"
+# With no agent on PATH, every mode must fail without touching anything.
+run >/dev/null 2>&1 || true
+rm "$t"/bin/*
+mkdir -p "$t/empty"
+snapshot() { find "$t/home" "$t/xdg" -type f -exec sha256sum {} + | sort; }
+before=$(snapshot)
+for mode in "" --dry-run --check --uninstall; do
+  if run ${mode:+"$mode"} >"$t/out" 2>&1; then fail "no agents accepted in mode '${mode:-install}'"; fi
+  grep -q 'no supported agent' "$t/out" || fail "missing message in mode '${mode:-install}'"
+done
+[[ $(snapshot) == "$before" ]] || fail "files changed with no agent on PATH"
 echo "install tests passed"
