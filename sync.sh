@@ -14,7 +14,6 @@ python3 ./sync-skills.py
 
 # --- chisle sempre ligado -------------------------------------------------
 # Regras = corpo de skills/chisle/SKILL.md sem o frontmatter.
-M='<!-- managed by dotfiles/sync.sh: chisle -->'
 rules=$(awk 'f{print} /^---$/{c++; if(c==2)f=1}' skills/chisle/SKILL.md)
 
 # Claude Code: hook SessionStart imprime as regras (cobre startup, resume, clear e compact).
@@ -30,13 +29,10 @@ if not any(h.get("command")==cmd for g in ss for h in g.get("hooks",[])):
 else: print("ok: hook já presente (claude)")
 P
 
-# Codex, Gemini, OpenCode: arquivo de instrução global (não sobrescreve arquivo que não é nosso).
-for f in ~/.codex/AGENTS.md ~/.gemini/GEMINI.md ~/.config/opencode/AGENTS.md; do
-  [ -d "$(dirname "$f")" ] || continue
-  if [ ! -e "$f" ] || [ "$(head -1 "$f")" = "$M" ]; then
-    printf '%s\n%s\n' "$M" "$rules" > "$f"; echo "ok: $f"
-  else echo "AVISO: $f existe e não é gerenciado, não alterado"; fi
-done
+# Codex, Gemini, OpenCode: arquivo de instrução global. Atualiza só o bloco do chisle;
+# blocos de outras ferramentas (gortex, furnarius) são preservados.
+printf '%s\n' "$rules" | python3 -I ./chisle_block.py /dev/stdin \
+  ~/.codex/AGENTS.md ~/.gemini/GEMINI.md ~/.config/opencode/AGENTS.md
 
 # --- Rust: sccache + build-dir compartilhado -------------------------------
 # Config só é escrita se o arquivo não existir ou já for gerenciado por este script.
