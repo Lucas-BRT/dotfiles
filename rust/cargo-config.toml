@@ -4,3 +4,6 @@
 [build]
 rustc-wrapper = "@HOME@/.local/bin/sccache"
 build-dir = "@HOME@/.cache/cargo-build/shared"
+
+[cache]
+auto-clean-frequency = "14 days"
