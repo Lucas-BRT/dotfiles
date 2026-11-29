@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# Runs install.sh against a throwaway HOME with fake agent binaries.
+set -euo pipefail
+repo=$(cd "$(dirname "$0")/.." && pwd)
+t=$(mktemp -d)
+trap 'rm -rf "$t"' EXIT
+mkdir -p "$t/bin" "$t/home/.codex" "$t/xdg/tayassu/profiles/codex/p1" "$t/xdg/tayassu/profiles/claude/c1"
+for a in claude codex opencode agy copilot; do printf '#!/bin/sh\n' >"$t/bin/$a"; chmod +x "$t/bin/$a"; done
+printf '# Existing\n\nkeep me\n' >"$t/home/.codex/AGENTS.md"
+cp "$t/home/.codex/AGENTS.md" "$t/orig"
+ln -s "$t/home/.codex/AGENTS.md" "$t/xdg/tayassu/profiles/codex/p1/AGENTS.md"
+
+run() { env -i HOME="$t/home" XDG_DATA_HOME="$t/xdg" PATH="$t/bin:/usr/bin:/bin" bash "$repo/install.sh" "$@"; }
+fail() { echo "FAIL: $1" >&2; exit 1; }
+
+run --dry-run >/dev/null
+[[ ! -e $t/home/.claude/CLAUDE.md ]] || fail "dry run wrote files"
+run >/dev/null
+run --check >/dev/null || fail "check after install"
+grep -q '@~/.config/furnarius/AGENTS.md' "$t/xdg/tayassu/profiles/claude/c1/CLAUDE.md" || fail "claude profile import"
+grep -q 'keep me' "$t/home/.codex/AGENTS.md" || fail "existing content lost"
+[[ -L $t/xdg/tayassu/profiles/codex/p1/AGENTS.md ]] || fail "symlink replaced"
+[[ $(grep -c 'furnarius:begin' "$t/home/.codex/AGENTS.md") == 1 ]] || fail "duplicated block"
+[[ $(run | grep -c '^wrote') == 0 ]] || fail "second run is not a no-op"
+run --uninstall >/dev/null
+cmp -s "$t/orig" "$t/home/.codex/AGENTS.md" || fail "uninstall did not restore the original"
+[[ ! -e $t/home/.claude/CLAUDE.md ]] || fail "uninstall left a created file"
+printf '<!-- furnarius:begin broken\nimportant\n' >"$t/home/.codex/AGENTS.md"
+if run >/dev/null; then fail "unbalanced markers accepted"; fi
+grep -q important "$t/home/.codex/AGENTS.md" || fail "unbalanced file was modified"
+echo "install tests passed"
