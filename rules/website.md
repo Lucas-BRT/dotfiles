@@ -1,14 +1,4 @@
-# Web
-
-## Frontend: visual verification before done
-
-After any change to markup, CSS, assets or text that affects layout, verify the result visually at three widths before declaring the task done:
-
-- Desktop: 1280 px
-- Tablet: 820 px
-- Mobile: 390 px
-
-Capture screenshots with a headless browser on a clean profile (so cached CSS does not hide problems) and look for broken layout, unwanted horizontal scroll and spacing problems at each width. Prefer relative, fluid units (`rem`, `clamp()`, `flex-wrap`) over fixed pixel sizes.
+# Websites
 
 ## A project's website lives in the project's workspace
 
@@ -36,3 +26,5 @@ Every website I create ships a `Dockerfile` and a `compose.yml`, with no excepti
 - One service for the site: `build: .`, `init: true`, `restart: unless-stopped`, a healthcheck that mirrors the image's.
 - Behind Dokploy's Traefik use `expose`, not `ports`, and join the external `dokploy-network`; the domain is set in Dokploy, service and container port. Public URL and similar settings come from `${VAR:-default}` environment variables.
 - A separate `compose.local.yml` (or `compose.override.yaml`) for running locally with a published port.
+
+For layout changes also follow `frontend.md`.

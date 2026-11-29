@@ -4,6 +4,7 @@ My working defaults for coding agents (Claude Code, Codex, OpenCode, Antigravity
 
 - `AGENTS.md`: the short core every agent loads in every session.
 - `rules/`: detail pages the core tells the agent to open only when needed.
+- `bin/visual-check.sh`: screenshots a page at three widths with headless Firefox; the frontend rule tells agents to run it.
 - `install.sh`: adds a managed block to each agent's global instruction file, including [tayassu](https://github.com/Lucas-BRT/tayassu) profiles. Existing content is kept.
 
 ```bash

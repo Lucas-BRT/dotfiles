@@ -15,7 +15,7 @@ I use an SSD and want to avoid needless writes and wasted space, mostly from exp
 
 ## Rules for builds and dependencies
 - Prefer `cargo check -p <crate>` for a quick check and `cargo clean -p <crate>` over a full `cargo clean`; a full rebuild rewrites gigabytes. No debug info in dev (see `rust.md`).
-- Keep Dockerfiles cache-friendly (see `web.md`); no `--no-cache` unless a stale layer is the proven cause.
+- Keep Dockerfiles cache-friendly (see `website.md`); no `--no-cache` unless a stale layer is the proven cause.
 - Do not create a `node_modules`, `.venv` or `uv` environment for a one-off experiment inside a repo; use the scratch directory and remove it afterwards.
 - Do not download models, datasets or extra quantizations without need; remove a download once an experiment is abandoned.
 - Cap noisy output (`| tail`, `| head`) instead of writing long logs to disk.
