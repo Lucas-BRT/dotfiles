@@ -1,16 +1,42 @@
 #!/bin/bash
-# Uso: ./sync.sh [--skills-only [--dry-run]]
+# dotfiles: installs the agent workflow, skills, Chisle and Rust config on this machine.
+# No dependencies beyond bash, coreutils and python3. Idempotent.
+#
+#   ./install.sh                  install or update everything
+#   ./install.sh --dry-run        show what the agent blocks and skills would change
+#   ./install.sh --check          verify every agent block carries the current version
+#   ./install.sh --uninstall      remove the managed agent blocks
+#   ./install.sh --agents-only …  run only agents/install.sh
+#   ./install.sh --skills-only …  run only the skill allowlist
 set -euo pipefail
 cd "$(dirname "$0")"
-if [[ ${1:-} == --skills-only ]]; then
-  shift
-  exec python3 ./sync-skills.py "$@"
+
+mode=install
+case ${1:-} in
+  --agents-only) shift; exec bash agents/install.sh "$@" ;;
+  --skills-only) shift; exec python3 ./sync-skills.py "$@" ;;
+  --dry-run|--check|--uninstall) mode=$1 ;;
+  "") ;;
+  *) sed -n '2,11p' "$0" >&2; exit 2 ;;
+esac
+
+# --- Agent instructions: AGENTS.md core, rules and visual-check -------------
+# Only the block between the markers is managed; existing text is kept.
+bash agents/install.sh ${mode:+"$mode"}
+
+if [[ $mode == --check ]]; then exit 0; fi
+if [[ $mode == --uninstall ]]; then
+  echo "skills, Chisle and Rust config are left in place; remove them by hand if needed"
+  exit 0
 fi
-if (( $# )); then
-  echo "Uso: $0 [--skills-only [--dry-run]]" >&2
-  exit 2
+
+# --- Skills: allowlist copied into every agent skill root ------------------
+python3 ./sync-skills.py ${mode:+"$mode"}
+
+if [[ $mode == --dry-run ]]; then
+  echo "dry-run: Chisle hook and Rust config were not touched"
+  exit 0
 fi
-python3 ./sync-skills.py
 
 # --- chisle sempre ligado -------------------------------------------------
 # Regras = corpo de skills/chisle/SKILL.md sem o frontmatter.
@@ -30,7 +56,7 @@ else: print("ok: hook já presente (claude)")
 P
 
 # Codex, Gemini, OpenCode: arquivo de instrução global. Atualiza só o bloco do chisle;
-# blocos de outras ferramentas (gortex, furnarius) são preservados.
+# blocos de outras ferramentas (furnarius) são preservados.
 printf '%s\n' "$rules" | python3 -I ./chisle_block.py /dev/stdin \
   ~/.codex/AGENTS.md ~/.gemini/GEMINI.md ~/.config/opencode/AGENTS.md
 
