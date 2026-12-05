@@ -8,12 +8,14 @@
 #   ./install.sh --uninstall remove the managed blocks and the installed rules
 #
 # Existing instruction files are never replaced: only the block between the
-# markers is managed. Run again after creating a new tayassu profile.
+# markers is managed. Run again after creating a new toly profile.
 set -euo pipefail
 
 SRC=$(cd "$(dirname "$0")" && pwd)
 DEST="$HOME/.config/furnarius"
-PROFILES="${XDG_DATA_HOME:-$HOME/.local/share}/tayassu/profiles"
+# toly owns the profiles; tayassu is its former name and still works unmigrated.
+PROFILES="${XDG_DATA_HOME:-$HOME/.local/share}/toly/profiles"
+[[ -d $PROFILES ]] || PROFILES="${XDG_DATA_HOME:-$HOME/.local/share}/tayassu/profiles"
 BEGIN='<!-- furnarius:begin'
 END='<!-- furnarius:end -->'
 MODE=${1:-install}

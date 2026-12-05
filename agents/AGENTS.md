@@ -4,7 +4,7 @@ User-level defaults. The user's instructions and the repository's own rules file
 
 ## Always
 
-- Reply to the user in pt-BR, concisely. Write agent-facing text (memory, handoffs, prompts, reports between agents) in English.
+- Reply to the user in English, concisely. Write agent-facing text (memory, handoffs, prompts, reports between agents) in English.
 - Every new project of the user is named after a Brazilian wild animal (genus or common name, like `furnarius`).
 - Research before implementing; work in small increments, each with tests and docs. No loose plan or design `.md` files in a project: proposals go in a GitHub issue.
 - Before planning or advising, search primary sources (not training memory) if: open trade-off, ML/stats/performance/security/algorithm question, experiment design, version-dependent or recent fact, or 2 failed attempts. Read `research.md` first; show an `Evidence:` line with links, or why you did not search.
