@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+if ! shellcheck --version >/dev/null 2>&1; then
+    echo "pre-push: shellcheck is required" >&2
+    exit 1
+fi
+shellcheck install.sh bin/*.sh tests/install_test.sh .githooks/*
+bash tests/install_test.sh
