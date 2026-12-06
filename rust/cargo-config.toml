@@ -1,9 +1,0 @@
-# managed by dotfiles/sync.sh: cargo
-# build-dir: intermediários compartilhados entre projetos (binários finais ficam em cada target/).
-# rustc-wrapper: cache de compilação; só funciona se o mesmo caminho de build-dir for usado.
-[build]
-rustc-wrapper = "@HOME@/.local/bin/sccache"
-build-dir = "@HOME@/.cache/cargo-build/shared"
-
-[cache]
-auto-clean-frequency = "14 days"

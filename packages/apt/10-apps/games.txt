@@ -1,0 +1,2 @@
+hydralauncher
+steam-installer

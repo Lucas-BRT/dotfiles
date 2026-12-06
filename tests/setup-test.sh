@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+set -euo pipefail
+root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
+export HOME
+HOME=$(mktemp -d)
+trap 'rm -rf -- "$HOME"' EXIT
+export XDG_CONFIG_HOME="$HOME/config space \"quoted\""
+unset GIT_CONFIG_GLOBAL GIT_CONFIG_SYSTEM
+
+setup() { "$root/setup.sh" "$@"; }
+
+setup --dry-run > "$HOME/preview"
+grep -q 'apt-get install' "$HOME/preview"
+grep -q 'flatpak install --user' "$HOME/preview"
+grep -q 'TOLY_CHANNEL=preview' "$HOME/preview"
+grep -q 'config set update-channel preview' "$HOME/preview"
+grep -q 'would run mise install' "$HOME/preview"
+if setup --check; then exit 1; fi
+[[ ! -e $XDG_CONFIG_HOME && ! -e $HOME/.bashrc ]]
+
+printf '[alias]\n\tlocal = status\n' > "$HOME/.gitconfig"
+chmod 600 "$HOME/.gitconfig"
+printf '# >>> dotfiles >>>\nsource old\n# <<< dotfiles <<<\n# keep\n' > "$HOME/.bashrc"
+setup --config-only
+[[ $(git config --global --includes --get init.defaultBranch) == main ]]
+[[ $(stat -c %a "$HOME/.gitconfig") == 600 ]]
+[[ $(setup --config-only) == '' ]]
+setup --check
+grep -q 'mise activate bash' "$HOME/.bashrc"
+
+mkdir -p "$HOME/bin"
+cat > "$HOME/bin/mise" <<'MISE'
+#!/bin/sh
+[ "$1" = install ] && grep -q '^\[tools\]' "$MISE_GLOBAL_CONFIG_FILE" || exit 9
+exit 7
+MISE
+chmod +x "$HOME/bin/mise"
+mkdir -p "$HOME/.local/bin"
+cat > "$HOME/.local/bin/toly" <<'TOLY'
+#!/bin/sh
+printf '%s\n' "$*" >> "$HOME/toly-test.log"
+TOLY
+chmod +x "$HOME/.local/bin/toly"
+export PATH="$HOME/bin:$PATH"
+status=0
+setup --user-only || status=$?
+[[ $status == 7 ]]
+grep -Fxq 'update --channel preview' "$HOME/toly-test.log"
+grep -Fxq 'config set update-channel preview' "$HOME/toly-test.log"
+
+setup --uninstall
+[[ $(cat "$HOME/.bashrc") == '# keep' ]]
+[[ $(git config --global --get alias.local) == status ]]
+[[ -f $XDG_CONFIG_HOME/mise/config.toml ]]
+printf '# <<< dotfiles <<<\n# >>> dotfiles >>>\n' > "$HOME/.gitconfig"
+if setup --config-only; then exit 1; fi
+printf '%s\n' 'Setup smoke test passed.'

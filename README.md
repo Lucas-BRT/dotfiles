@@ -1,77 +1,69 @@
-# dotfiles
+# Dotfiles
 
-User-level configuration for the coding agents on this machine — instructions,
-skills, Chisle and Rust — installed by one idempotent script. No service
-required, nothing beyond `bash`, coreutils and `python3`.
+Bash workstation setup for Pop!_OS 24.04 amd64. Run as your normal user.
+The system package phase uses sudo.
 
-- `agents/`: the agent workflow (formerly the separate `furnarius` repo).
-  `AGENTS.md` is the short core every agent loads each session; `rules/` holds
-  the detail pages it opens only when needed; `bin/visual-check.sh` screenshots
-  a page at three widths with headless Firefox, as the frontend rule asks.
-  `agents/install.sh` writes a marker-delimited block into the global
-  instruction file of every agent it finds on `PATH` — Claude Code, Codex,
-  OpenCode, Antigravity/Gemini and Copilot CLI — and into every toly profile.
-  Existing text is kept; only the managed block is replaced. Claude Code gets a
-  one-line import of `~/.config/furnarius/AGENTS.md`, so project `AGENTS.md`
-  files keep loading.
-- `skills/`: the global skill allowlist (the six ai-memory skills, `chisle`,
-  `rupicola`, `deep-research`). The installer copies the versioned files; the
-  apps themselves are installed separately.
-- `chisle_block.py`, `sync-skills.py`, `codex_skill_policy.py`: the skill
-  allowlist, the Chisle block merger and the Codex skill policy.
-- `rust/`: `~/.cargo/config.toml` (sccache wrapper, shared build dir) and
-  `~/.config/sccache/config` (30 GiB disk cache, sccache v0.19.0 pinned by
-  sha256).
+| Path | Purpose |
+| --- | --- |
+| `git/config` | Shared Git settings included from `~/.gitconfig` |
+| `git/ignore` | Global Git ignore patterns |
+| `mise/config.toml` | Global mise tools |
+| [packages/](packages/README.md) | Pop!_OS package manifests and manual install commands |
+| [agents/AGENTS.md](agents/AGENTS.md) | Shared agent instructions for manual use |
+| [agents/skills/](agents/skills/README.md) | Skill sources and install commands |
+| [agents/mcp/](agents/mcp/README.md) | MCP configuration templates |
 
-## Usage
+## Install
+
+From the checkout:
+Run with `./setup.sh` or `sh setup.sh`. The script uses Bash on Linux.
 
 ```bash
-./install.sh --dry-run   # preview agent blocks and skills
-./install.sh             # install or update everything
-./install.sh --check     # every agent block carries the current version?
-./install.sh --uninstall # remove the managed agent blocks
-
-./install.sh --agents-only [--dry-run|--check|--uninstall]
-./install.sh --skills-only [--dry-run]
+./setup.sh --dry-run
+./setup.sh
+./setup.sh --check
 ```
 
-Run the full installer again after creating a new toly profile. The agent CLIs
-must be on `PATH` (check non-interactive SSH sessions); with none found every
-mode fails without changing anything.
+The default run configures APT for Steam, Docker and Tailscale, installs the
+package manifests and user Flatpaks, bootstraps mise if missing, installs
+Toly from the rolling preview channel built from `develop`, applies
+Git and Bash configuration, and runs `mise install` for the configured tools.
+Setup saves the preview channel for future `toly update` runs. A new Bash
+session activates mise. Sign in to services separately.
 
-Skills are copied into the user-wide roots of each agent. Global skills outside
-the allowlist, and extra synced copies inside agent roots, are moved to
-`~/.local/state/dotfiles/skill-backups/` rather than deleted; project checkouts
-are untouched. In Codex the extra skills discovered by the app server are
-disabled while plugins are preserved, and unlisted skills in the Antigravity CLI
-internal directory are archived (an Antigravity update may recreate them).
+- `--user-only` skips APT and Flatpak. Requires curl if mise needs bootstrapping.
+- `--config-only` writes user configuration without installing software.
+- `--check` reports user configuration drift. `--dry-run` previews setup
+  without writing files or contacting package servers.
+- Rerun setup to retry a failed phase. Completed package operations persist.
 
-Chisle is always on: a Claude Code `SessionStart` hook prints
-`~/.claude/chisle-rules.md`, and the same rules are merged as a block into the
-global instruction file of Codex (`~/.codex/AGENTS.md`), Gemini
-(`~/.gemini/GEMINI.md`) and OpenCode (`~/.config/opencode/AGENTS.md`). In a
-managed file only the Chisle block is updated, other tools' blocks are preserved,
-and the previous file is copied to `~/.local/state/dotfiles/backups/`. A file
-whose old block cannot be identified safely is skipped with a warning.
+The installer writes Git and mise assets under `${XDG_CONFIG_HOME:-$HOME/.config}`
+and manages one include block in `~/.gitconfig`. It replaces the destination
+mise config and global Git ignore with the repository versions. Existing files
+that change are backed up under `dotfiles/backups/run-*` in the config directory.
+The installer prints the backup directory and preserves existing file modes.
 
-Rust setup only writes `~/.cargo/config.toml` and `~/.config/sccache/config`
-when they are missing or already managed by this repo; the shared build
-directory lives in `~/.cache/cargo-build` (a btrfs subvolume on btrfs, so the
-constant rewrites stay out of `/home` snapshots). Nothing here enters a project
-repository.
+Keep machine-specific Git settings in `~/.gitconfig` after the managed block.
+The installer validates marker order and refuses symlinked destination files.
+`--check` exits 1 on drift and leaves the filesystem untouched.
 
-Secrets and private agent configuration stay out of this repository.
+`./setup.sh --uninstall` removes managed blocks from Git and from Bash and SSH
+if installed by an older checkout. The copied Git and mise files stay in place.
+To migrate earlier Bash and SSH settings, move anything you still use into your
+local config before removing those blocks. Uninstall also removes the Bash activation block. Installed packages, Flatpaks,
+and mise tools stay in place.
 
-## Development
+## Optional setup
+
+Run `./skills.sh list` for the catalog. `./skills.sh install` installs the
+ai-memory skills. Use the catalog commands for the other packs.
+`./setup.sh --skills-only` provides the same entry point.
+
+Use the [MCP templates](agents/mcp/README.md) when configuring a client.
+Workstation setup leaves MCP registration to each client.
+
+## Verify
 
 ```bash
-git config core.hooksPath .githooks
-bash agents/tests/install_test.sh
-python3 -m unittest discover -s tests
+bash tests/setup-test.sh
 ```
-
-The pre-push hook needs `shellcheck` and runs both suites.
-
-To refresh the committed skills, use `ai-memory install-skills --target-dir
-"$PWD/skills"`; for Rupicola, copy its `SKILL.md` and `reference/` directory
-from the upstream checkout into `skills/rupicola/`.

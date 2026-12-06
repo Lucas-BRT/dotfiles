@@ -1,0 +1,6 @@
+com.github.tchx84.Flatseal
+com.google.AndroidStudio
+com.obsproject.Studio
+com.protonvpn.www
+md.obsidian.Obsidian
+org.onlyoffice.desktopeditors

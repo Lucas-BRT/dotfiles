@@ -1,0 +1,8 @@
+libadwaita-1-dev
+libasound2-dev
+libfontconfig1-dev
+libgtk-4-dev
+libusb-1.0-0-dev
+libxcb1-dev
+libxkbcommon-dev
+libxkbcommon-x11-dev

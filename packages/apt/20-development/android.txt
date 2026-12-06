@@ -1,0 +1,3 @@
+adb
+android-sdk-platform-tools-common
+fastboot
