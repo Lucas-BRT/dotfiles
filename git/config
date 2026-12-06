@@ -1,0 +1,13 @@
+# managed by dotfiles: git
+# Included from ~/.gitconfig by ./setup.sh; edit here, not there.
+[user]
+	email = lucasbritodepaula@proton.me
+	name = LucasBRT
+[init]
+	defaultBranch = main
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential

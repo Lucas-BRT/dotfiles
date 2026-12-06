@@ -1,0 +1,37 @@
+# Ignore machine-local agent files if they appear in a checkout.
+# Keep project instructions, skills, hooks, and shared settings trackable.
+
+# Claude Code
+**/.claude/settings.local.json
+
+# Codex
+**/.codex/auth.json
+**/.codex/sessions/
+**/.codex/archived_sessions/
+
+# OpenCode
+**/.opencode/node_modules/
+
+# Antigravity CLI
+**/.gemini/antigravity-cli/conversations/
+**/.gemini/antigravity-cli/log/
+**/.gemini/antigravity-cli/history.jsonl
+
+# GitHub Copilot CLI
+**/.copilot/session-state/
+**/.copilot/session-store.db
+**/.copilot/session-store.db-wal
+**/.copilot/session-store.db-shm
+**/.copilot/logs/
+**/.copilot/mcp-oauth-config/
+**/.copilot/mcp-secrets/
+
+# Grok Build
+**/.grok/auth.json
+**/.grok/auth.json.lock
+**/.grok/auth.json.commit.lock
+**/.grok/logs/
+
+# Pi
+**/.pi/agent/auth.json
+**/.pi/agent/sessions/
