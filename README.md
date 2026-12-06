@@ -57,10 +57,11 @@ and mise tools stay in place.
 ## Agent setup
 
 `./setup.sh --agents-only` applies the same agent configuration without
-running APT, Flatpak, or mise. It requires Toly, the installed agent CLIs,
+running APT, Flatpak, or mise. It requires Toly, mise, the installed agent CLIs,
 `jq`, Git, and curl. It follows Toly's registered profiles, installs skills
 directly from the creators, merges the shared instruction block, and adds
-missing MCP entries. Existing MCP entries and unrelated skills are preserved.
+missing MCP entries. Mise provides the ai-memory CLI. Existing MCP entries and
+unrelated skills are preserved.
 Changed files and replaced skills are backed up under `dotfiles/backups`.
 
 `./setup.sh --agents-only --dry-run` previews the scope without downloading.

@@ -18,7 +18,7 @@ case $mode in
   *) printf '%s\n' 'Usage: ./setup.sh --agents-only [--dry-run|--check]' >&2; exit 2 ;;
 esac
 
-for tool in jq toly; do
+for tool in jq mise toly; do
   command -v "$tool" >/dev/null || { printf 'Agent setup requires %s.\n' "$tool" >&2; exit 1; }
 done
 
@@ -29,32 +29,20 @@ failed=0
 declare -A seen_skills seen_instructions seen_mcp
 alpha=$(jq -er '.mcpServers.alphaxiv.url' "$agents/mcp/alphaxiv.json")
 bridge=$(jq -ce '.mcpServers["ai-memory"]' "$agents/mcp/ai-memory.json")
-ai_memory=$(command -v ai-memory || printf '%s\n' "$HOME/.local/bin/ai-memory")
+mise_bin=$(command -v mise)
 toly_bin=$(command -v toly)
-bridge=$(jq -c --arg command "$ai_memory" '.command = $command' <<<"$bridge")
+bridge=$(jq -c --arg command "$mise_bin" '.command = $command' <<<"$bridge")
+mapfile -t bridge_args < <(jq -r '.args[]' <<<"$bridge")
 
-install_ai_memory() {
-  [[ -x $ai_memory ]] && return
-  local arch checksum archive
-  arch=$(uname -m)
-  case $arch in
-    x86_64) checksum=cde3c286bd81854a6b724746b86fe5def5ffd0c9a46ee7abccfa00796561b791 ;;
-    aarch64) checksum=635d537b2ea0118f30c54f0bff813ce187d6664993766d69965447fe1d3253af ;;
-    *) printf 'Unsupported ai-memory architecture: %s\n' "$arch" >&2; return 1 ;;
-  esac
-  archive="$work/ai-memory-linux-$arch.tar.gz"
-  curl -fsSL "https://github.com/akitaonrails/ai-memory/releases/download/v3.4.6/${archive##*/}" -o "$archive"
-  printf '%s  %s\n' "$checksum" "$archive" | sha256sum -c -
-  tar -xzf "$archive" -C "$work" ./ai-memory
-  install -D -m 0755 "$work/ai-memory" "$ai_memory"
+ai_memory() {
+  "$mise_bin" --cd / exec github:akitaonrails/ai-memory -- ai-memory "$@"
 }
 
 stage_skills() {
   local repo folder file name
   local -a files
-  install_ai_memory
   mkdir "$work/skills"
-  "$ai_memory" install-skills --target-dir "$work/skills"
+  ai_memory install-skills --target-dir "$work/skills"
   for repo in LemonFace0309/charles-skills JayPokale/Chisle AnEntrypoint/deep-research; do
     folder="$work/${repo##*/}"
     git clone --quiet --depth 1 "https://github.com/$repo.git" "$folder"
@@ -238,7 +226,7 @@ sync_native_mcp() {
         # Codex starts OAuth during "mcp add --url". Save the endpoint for
         # a later interactive login and validate it via the native reader.
         printf '\n[mcp_servers.alphaxiv]\nurl = %s\n' "$(jq -n --arg url "$alpha" '$url')" >> "$staged/config.toml" ;;
-      *:ai-memory) native_mcp "$provider" "$staged" add "$name" -- "$ai_memory" mcp-bridge --no-session-id ;;
+      *:ai-memory) native_mcp "$provider" "$staged" add "$name" -- "$mise_bin" "${bridge_args[@]}" ;;
       codex:toly_statusline) native_mcp "$provider" "$staged" add "$name" -- "$toly_bin" __statusline-codex "$profile" ;;
     esac
     wrote=1
@@ -298,9 +286,12 @@ unset TOLY_HOST_TELEMETRY_FILE TOLY_HOST_PROFILES_DIR
 if [[ $mode == apply ]]; then
   exec {lock}<"$HOME"
   flock -x "$lock"
+  if ! "$mise_bin" --cd / which ai-memory >/dev/null 2>&1; then
+    "$mise_bin" --cd / use -g github:akitaonrails/ai-memory
+  fi
   stage_skills
-elif [[ ! -x $ai_memory ]]; then
-  need "$ai_memory"
+elif ! "$mise_bin" --cd / which ai-memory >/dev/null 2>&1; then
+  need "ai-memory in mise's global tool list"
 fi
 
 toly ls --json | jq -er '
@@ -325,7 +316,7 @@ while IFS=$'\t' read -r provider profile; do
 done < "$work/accounts"
 
 if [[ $mode == apply ]]; then
-  "$ai_memory" install-skills --scope global --agent grok
+  ai_memory install-skills --scope global --agent grok
 elif [[ ! -f $HOME/.grok/rules/ai-memory-handoff.md ]]; then
   need "$HOME/.grok/rules/ai-memory-handoff.md"
 fi

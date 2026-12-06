@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "ai-memory": {
-      "command": "ai-memory",
-      "args": ["mcp-bridge", "--no-session-id"]
+      "command": "mise",
+      "args": ["--cd", "/", "exec", "github:akitaonrails/ai-memory", "--", "ai-memory", "mcp-bridge", "--no-session-id"]
     }
   }
 }

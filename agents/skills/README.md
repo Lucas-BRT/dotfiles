@@ -5,7 +5,7 @@
 [GitHub source](https://github.com/akitaonrails/ai-memory)
 
 ```sh
-ai-memory install-skills --scope global
+mise --cd / exec github:akitaonrails/ai-memory -- ai-memory install-skills --scope global
 ```
 
 ## Charles skills

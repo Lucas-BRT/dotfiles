@@ -10,16 +10,16 @@ usage() {
 
 run_commands() {
   local dry_run=$1
-  local -a ai_memory=(ai-memory install-skills --scope global)
+  local -a ai_memory=(mise --cd / exec github:akitaonrails/ai-memory -- ai-memory install-skills --scope global)
 
   if ((dry_run)); then
     printf '%s\n' "${ai_memory[*]}"
     return
   fi
 
-  command -v ai-memory >/dev/null 2>&1 || {
-    printf 'error: ai-memory CLI is required; see %s\n' \
-      'https://github.com/akitaonrails/ai-memory/blob/main/INSTALL_FOR_AGENTS.md' >&2
+  command -v mise >/dev/null 2>&1 || {
+    printf 'error: mise is required; see %s\n' \
+      'https://mise.jdx.dev/installing-mise.html' >&2
     return 1
   }
   "${ai_memory[@]}"
