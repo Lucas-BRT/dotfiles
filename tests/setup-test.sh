@@ -54,4 +54,18 @@ setup --uninstall
 [[ -f $XDG_CONFIG_HOME/mise/config.toml ]]
 printf '# <<< dotfiles <<<\n# >>> dotfiles >>>\n' > "$HOME/.gitconfig"
 if setup --config-only; then exit 1; fi
+
+# Exercise the curl entry point with a local archive instead of GitHub.
+mkdir -p "$HOME/bootstrap/dotfiles-main"
+printf '#!/bin/bash\nprintf "bootstrap: %%s\\n" "$*"\n' > "$HOME/bootstrap/dotfiles-main/setup.sh"
+tar -czf "$HOME/bootstrap.tar.gz" -C "$HOME/bootstrap" dotfiles-main
+cat > "$HOME/bin/curl" <<'CURL'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ "$*" == *https://codeload.github.com/Lucas-BRT/dotfiles/tar.gz/refs/heads/main* ]]
+cp "$HOME/bootstrap.tar.gz" "${!#}"
+CURL
+chmod +x "$HOME/bin/curl"
+[[ $(bash "$root/install.sh" --user-only --dry-run) == 'bootstrap: --user-only --dry-run' ]]
+
 printf '%s\n' 'Setup smoke test passed.'
