@@ -9,6 +9,7 @@ usage() {
   cat <<'HELP'
 Usage: ./setup.sh [--dry-run] [--user-only]
        ./setup.sh --config-only | --check | --uninstall
+       ./setup.sh --agents-only [--dry-run|--check]
        ./setup.sh --skills-only [list|install|update] [--dry-run]
 
 Default: install Pop!_OS 24.04 packages and Flatpaks, bootstrap mise,
@@ -26,6 +27,10 @@ fi
 dry_run=0
 user_only=0
 case ${1:-} in
+  --agents-only)
+    shift
+    exec bash "$root/agents/sync.sh" "$@"
+    ;;
   --config-only|--check|--uninstall)
     configure_user "$@"
     exit
@@ -76,7 +81,7 @@ install_packages() {
 
   run sudo dpkg --add-architecture i386
   run sudo apt-get -o APT::Update::Error-Mode=any update
-  run sudo apt-get install -y ca-certificates curl flatpak
+  run sudo apt-get install -y ca-certificates curl flatpak jq
   if ((dry_run)) || ! apt-cache policy docker-ce | grep -F 'https://download.docker.com/linux/ubuntu' >/dev/null; then
     run curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o "$scratch/docker.asc"
     run sudo install -D -m 0644 "$scratch/docker.asc" /etc/apt/keyrings/docker.asc
@@ -136,6 +141,8 @@ install_toly
 
 if ((dry_run)); then
   configure_user --dry-run
+  bash "$root/agents/sync.sh" --dry-run
 else
   configure_user
+  bash "$root/agents/sync.sh"
 fi

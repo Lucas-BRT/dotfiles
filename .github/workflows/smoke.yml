@@ -1,0 +1,17 @@
+name: Setup smoke tests
+
+on:
+  pull_request:
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@08eba0b27e820071cde6df949e0beb9ba4906955
+      - run: bash tests/setup-test.sh
+      - run: bash tests/agents-test.sh

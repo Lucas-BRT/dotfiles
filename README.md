@@ -27,11 +27,12 @@ Run with `./setup.sh` or `sh setup.sh`. The script uses Bash on Linux.
 The default run configures APT for Steam, Docker and Tailscale, installs the
 package manifests and user Flatpaks, bootstraps mise if missing, installs
 Toly from the rolling preview channel built from `develop`, applies
-Git and Bash configuration, and runs `mise install` for the configured tools.
+Git and Bash configuration, runs `mise install` for the configured tools, and
+syncs agent skills, instructions, and MCP registrations.
 Setup saves the preview channel for future `toly update` runs. A new Bash
 session activates mise. Sign in to services separately.
 
-- `--user-only` skips APT and Flatpak. Requires curl if mise needs bootstrapping.
+- `--user-only` skips APT and Flatpak. Requires `jq`, Git, and curl.
 - `--config-only` writes user configuration without installing software.
 - `--check` reports user configuration drift. `--dry-run` previews setup
   without writing files or contacting package servers.
@@ -53,17 +54,25 @@ To migrate earlier Bash and SSH settings, move anything you still use into your
 local config before removing those blocks. Uninstall also removes the Bash activation block. Installed packages, Flatpaks,
 and mise tools stay in place.
 
-## Optional setup
+## Agent setup
 
-Run `./skills.sh list` for the catalog. `./skills.sh install` installs the
-ai-memory skills. Use the catalog commands for the other packs.
-`./setup.sh --skills-only` provides the same entry point.
+`./setup.sh --agents-only` applies the same agent configuration without
+running APT, Flatpak, or mise. It requires Toly, the installed agent CLIs,
+`jq`, Git, and curl. It follows Toly's registered profiles, installs skills
+directly from the creators, merges the shared instruction block, and adds
+missing MCP entries. Existing MCP entries and unrelated skills are preserved.
+Changed files and replaced skills are backed up under `dotfiles/backups`.
 
-Use the [MCP templates](agents/mcp/README.md) when configuring a client.
-Workstation setup leaves MCP registration to each client.
+`./setup.sh --agents-only --dry-run` previews the scope without downloading.
+`./setup.sh --agents-only --check` reports missing skills, instruction drift,
+and missing MCP entries. Remote sign-in and connectivity are separate checks.
+
+Run `./skills.sh list` for the catalog, or `./skills.sh install` to refresh
+only ai-memory skills.
 
 ## Verify
 
 ```bash
 bash tests/setup-test.sh
+bash tests/agents-test.sh
 ```
