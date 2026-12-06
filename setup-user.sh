@@ -118,7 +118,7 @@ fi'
       local message='would update'
       if [[ $mode == --check ]]; then message=drift; fi
       for i in "${changes[@]}"; do printf '%s %s\n' "$message" "${targets[i]}"; done
-      if [[ $mode == --dry-run ]]; then printf '%s\n' 'would run mise install'; fi
+      if [[ $mode == --dry-run ]]; then printf '%s\n' 'would run mise exec node -- mise install'; fi
       if [[ $mode == --check && ${#changes[@]} -gt 0 ]]; then return 1; fi
       return 0
       ;;
@@ -154,6 +154,7 @@ fi'
     mise=$(command -v mise || printf '%s\n' "$HOME/.local/bin/mise")
     if [[ $mise != /* ]]; then mise="$PWD/$mise"; fi
     printf '%s\n' 'installing mise tools'
-    (cd / && MISE_GLOBAL_CONFIG_FILE="$config/mise/config.toml" "$mise" install)
+    # OpenCode's npm postinstall invokes Node even when mise uses aube.
+    (cd / && MISE_GLOBAL_CONFIG_FILE="$config/mise/config.toml" "$mise" exec node -- "$mise" install)
   fi
 )

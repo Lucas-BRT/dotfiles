@@ -14,7 +14,7 @@ grep -q 'apt-get install' "$HOME/preview"
 grep -q 'flatpak install --user' "$HOME/preview"
 grep -q 'TOLY_CHANNEL=preview' "$HOME/preview"
 grep -q 'config set update-channel preview' "$HOME/preview"
-grep -q 'would run mise install' "$HOME/preview"
+grep -q 'would run mise exec node -- mise install' "$HOME/preview"
 if setup --check; then exit 1; fi
 [[ ! -e $XDG_CONFIG_HOME && ! -e $HOME/.bashrc ]]
 
@@ -31,7 +31,9 @@ grep -q 'mise activate bash' "$HOME/.bashrc"
 mkdir -p "$HOME/bin"
 cat > "$HOME/bin/mise" <<'MISE'
 #!/bin/sh
-[ "$1" = install ] && grep -q '^\[tools\]' "$MISE_GLOBAL_CONFIG_FILE" || exit 9
+[ "$1" = exec ] && [ "$2" = node ] && [ "$3" = -- ] &&
+  [ "$4" = "$0" ] && [ "$5" = install ] &&
+  grep -q '^node = "24\.22\.2"$' "$MISE_GLOBAL_CONFIG_FILE" || exit 9
 exit 7
 MISE
 chmod +x "$HOME/bin/mise"
