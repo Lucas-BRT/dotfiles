@@ -36,7 +36,8 @@ From a local checkout:
 The default run configures APT for Steam, Docker and Tailscale, installs the
 package manifests and user Flatpaks, bootstraps mise if missing, installs
 Toly from the rolling preview channel built from `develop`, applies
-Git and Bash configuration, runs `mise install` for the configured tools, and
+Git and Bash configuration, loads Node for OpenCode’s install, installs the
+mise tools, and
 syncs agent skills, instructions, and MCP registrations.
 Setup saves the preview channel for future `toly update` runs. A new Bash
 session activates mise. Sign in to services separately.
