@@ -15,8 +15,17 @@ The system package phase uses sudo.
 
 ## Install
 
-From the checkout:
-Run with `./setup.sh` or `sh setup.sh`. The script uses Bash on Linux.
+On Pop!_OS, run the [curl installer](https://raw.githubusercontent.com/Lucas-BRT/dotfiles/main/install.sh) as your normal user:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Lucas-BRT/dotfiles/main/install.sh | bash
+```
+
+The installer downloads `main` into a temporary directory and forwards any
+arguments to `setup.sh`. To preview setup, append `-s -- --dry-run` after
+`bash`.
+
+From a local checkout:
 
 ```bash
 ./setup.sh --dry-run
