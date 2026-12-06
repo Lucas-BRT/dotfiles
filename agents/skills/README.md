@@ -31,3 +31,14 @@ npx skills add JayPokale/Chisle --skill chisle -g
 ```sh
 npx skills add AnEntrypoint/deep-research --skill deep-research -g
 ```
+
+## Modern Web Guidance
+
+[GitHub source](https://github.com/GoogleChrome/modern-web-guidance)
+
+```sh
+npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance -g
+```
+
+`./setup.sh --agents-only` also syncs the skill to registered Toly accounts.
+The skill CLI requires Node.js 22 or later.

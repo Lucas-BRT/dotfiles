@@ -43,7 +43,7 @@ stage_skills() {
   local -a files
   mkdir "$work/skills"
   ai_memory install-skills --target-dir "$work/skills"
-  for repo in LemonFace0309/charles-skills JayPokale/Chisle AnEntrypoint/deep-research; do
+  for repo in LemonFace0309/charles-skills JayPokale/Chisle AnEntrypoint/deep-research GoogleChrome/modern-web-guidance; do
     folder="$work/${repo##*/}"
     git clone --quiet --depth 1 "https://github.com/$repo.git" "$folder"
     find "$folder/skills" -name SKILL.md -type f -print0 > "$work/skill-paths"
@@ -51,7 +51,7 @@ stage_skills() {
     for file in "${files[@]}"; do
       name=$(basename -- "${file%/*}")
       case "$repo:$name" in
-        */charles-skills:charles-*|*/Chisle:chisle|*/deep-research:deep-research)
+        */charles-skills:charles-*|*/Chisle:chisle|*/deep-research:deep-research|*/modern-web-guidance:modern-web-guidance)
           mv -- "${file%/*}" "$work/skills/$name" ;;
       esac
     done
