@@ -19,6 +19,19 @@ cat > "$HOME/bin/toly" <<'TOLY'
 [ "$*" = 'ls --json' ] || exit 2
 printf '%s\n' '{"accounts":[{"provider":"claude","id":"test-account"},{"provider":"codex","id":"test-codex"}]}'
 TOLY
+cat > "$HOME/bin/mise" <<'MISE'
+#!/usr/bin/env bash
+set -euo pipefail
+[[ $1 == --cd && $2 == / ]]
+case $3 in
+  which) [[ $4 == ai-memory ]]; printf '%s\n' "$HOME/bin/ai-memory" ;;
+  exec)
+    [[ $4 == github:akitaonrails/ai-memory && $5 == -- && $6 == ai-memory ]]
+    shift 6
+    exec "$HOME/bin/ai-memory" "$@" ;;
+  *) exit 2 ;;
+esac
+MISE
 cat > "$HOME/bin/ai-memory" <<'MEMORY'
 #!/usr/bin/env bash
 set -euo pipefail
@@ -81,7 +94,8 @@ grep -Fxq '[mcp_servers.toly_statusline]' "$codex_profile/config.toml"
 grep -q '__statusline-codex test-codex$' "$codex_profile/config.toml"
 jq -e '.userSetting and (.mcpServers.existing.command == "user-tool")
       and (.mcpServers.alphaxiv.url == "https://existing.invalid")
-      and (.mcpServers["ai-memory"].command | endswith("/ai-memory"))' "$profile/.claude.json" >/dev/null
+      and (.mcpServers["ai-memory"].command | endswith("/mise"))
+      and (.mcpServers["ai-memory"].args | index("github:akitaonrails/ai-memory") != null)' "$profile/.claude.json" >/dev/null
 grep -Fxq 'Local instructions.' "$profile/CLAUDE.md"
 [[ $(grep -c 'dotfiles:shared-agent-instructions:start' "$profile/CLAUDE.md") == 1 ]]
 find "$XDG_CONFIG_HOME/dotfiles/backups" -name .claude.json -type f | grep -q .

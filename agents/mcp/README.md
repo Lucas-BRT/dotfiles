@@ -4,10 +4,10 @@
 
 [GitHub source](https://github.com/akitaonrails/ai-memory)
 
-Generate the configuration for your client with the ai-memory CLI. For example:
+Setup installs ai-memory through mise. To generate a client configuration:
 
 ```sh
-ai-memory install-mcp --client codex
+mise --cd / exec github:akitaonrails/ai-memory -- ai-memory install-mcp --client codex
 ```
 
 Run `ai-memory install-mcp --help` for other client names, including Claude
