@@ -54,7 +54,7 @@ set -euo pipefail
 [[ $1 == clone ]]
 while IFS= read -r name; do
   case "$5:$name" in
-    */charles-skills.git:charles-*|*/Chisle.git:chisle|*/deep-research.git:deep-research)
+    */charles-skills.git:charles-*|*/Chisle.git:chisle|*/deep-research.git:deep-research|*/modern-web-guidance.git:modern-web-guidance)
       mkdir -p "$6/skills/$name"
       printf '# %s\n' "$name" > "$6/skills/$name/SKILL.md" ;;
   esac
@@ -90,6 +90,7 @@ setup > "$HOME/apply.log"
 setup --check
 [[ -f $profile/skills/deep-research/SKILL.md && -L $profile/skills ]]
 [[ -f $codex_profile/skills/chisle/SKILL.md ]]
+[[ -f $profile/skills/modern-web-guidance/SKILL.md && -f $codex_profile/skills/modern-web-guidance/SKILL.md ]]
 grep -Fxq '[mcp_servers.toly_statusline]' "$codex_profile/config.toml"
 grep -q '__statusline-codex test-codex$' "$codex_profile/config.toml"
 jq -e '.userSetting and (.mcpServers.existing.command == "user-tool")
