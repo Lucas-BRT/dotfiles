@@ -1,0 +1,26 @@
+# Global toolchain versions.
+[tools]
+# Cli Tools
+fastfetch = "latest"
+gh = "latest"
+btop = "latest"
+
+
+# Dev Tools
+uv = "latest"
+just = "latest"
+ffmpeg = "latest"
+
+# Languages
+bun = "latest"
+python = "latest"
+rust = "latest"
+
+# Agents
+opencode = "latest"
+claude = "latest"
+codex = "latest"
+agy = "latest"
+copilot = "latest"
+grok = "latest"
+pi = "latest"

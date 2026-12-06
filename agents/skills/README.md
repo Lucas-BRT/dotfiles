@@ -1,0 +1,33 @@
+# Skill installation links
+
+## ai-memory
+
+[GitHub source](https://github.com/akitaonrails/ai-memory)
+
+```sh
+ai-memory install-skills --scope global
+```
+
+## Charles skills
+
+[GitHub source](https://github.com/LemonFace0309/charles-skills)
+
+```sh
+npx skills add LemonFace0309/charles-skills --skill '*' -g
+```
+
+## Chisle
+
+[GitHub source](https://github.com/JayPokale/Chisle)
+
+```sh
+npx skills add JayPokale/Chisle --skill chisle -g
+```
+
+## Deep Research
+
+[GitHub source](https://github.com/AnEntrypoint/deep-research)
+
+```sh
+npx skills add AnEntrypoint/deep-research --skill deep-research -g
+```

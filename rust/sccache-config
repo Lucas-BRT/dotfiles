@@ -1,4 +1,0 @@
-# managed by dotfiles/sync.sh: sccache
-[cache.disk]
-dir = "@HOME@/.cache/cargo-build/sccache"
-size = 32212254720

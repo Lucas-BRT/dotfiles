@@ -1,0 +1,3 @@
+[mcp_servers.toly_statusline]
+command = "toly"
+args = ["__statusline-codex", "codex-host"]
