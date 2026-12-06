@@ -81,7 +81,7 @@ install_packages() {
 
   run sudo dpkg --add-architecture i386
   run sudo apt-get -o APT::Update::Error-Mode=any update
-  run sudo apt-get install -y ca-certificates curl flatpak jq
+  run sudo apt-get install -y ca-certificates curl flatpak git jq
   if ((dry_run)) || ! apt-cache policy docker-ce | grep -F 'https://download.docker.com/linux/ubuntu' >/dev/null; then
     run curl -fsSL https://download.docker.com/linux/ubuntu/gpg -o "$scratch/docker.asc"
     run sudo install -D -m 0644 "$scratch/docker.asc" /etc/apt/keyrings/docker.asc
