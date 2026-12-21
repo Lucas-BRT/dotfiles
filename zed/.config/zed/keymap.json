@@ -1,0 +1,49 @@
+//
+// For information on binding keys, see the Zed
+// documentation: https://zed.dev/docs/key-bindings
+//
+// To see the default key bindings run `zed: open default keymap`
+// from the command palette.
+[
+  {
+    "context": "Editor && vim_mode == insert",
+    "bindings": {}
+  },
+  {
+    "context": "Editor && vim_mode == normal && vim_operator == none && !VimWaiting",
+    "bindings": {
+      "space w": "workspace::Save",
+      "space s f": "file_finder::Toggle",
+      "space s t": "pane::DeploySearch",
+      "space c": "pane::CloseActiveItem",
+      "ctrl-t": "terminal_panel::ToggleFocus",
+      "g d": "editor::GoToDefinition"
+    }
+  },
+  {
+    "context": "Editor && vim_mode == normal",
+    "bindings": {
+      "shift-j": "pane::ActivatePreviousItem",
+      "shift-k": "pane::ActivateNextItem",
+      "ctrl-h": "project_panel::ToggleFocus"
+    }
+  },
+  {
+    "context": "Dock && vim_mode == normal",
+    "bindings": {
+      "ctrl-l": "project_panel::ToggleFocus",
+      "a": "project_panel::NewFile",
+      "D": "project_panel::Delete"
+    }
+  },
+  {
+    "context": "Terminal",
+    "bindings": {
+      "shift-enter": [
+        "terminal::SendText",
+        "\u001b\r"
+      ]
+    }
+  }
+]
+

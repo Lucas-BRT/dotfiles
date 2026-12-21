@@ -1,23 +1,23 @@
 # Global toolchain versions.
 [tools]
 # Cli Tools
-fastfetch = "latest"
-gh = "latest"
-btop = "latest"
+fastfetch = "2.72.0"
+gh = "2.106.1"
+btop = "1.4.8"
 
 
 # Dev Tools
-uv = "latest"
-just = "latest"
-ffmpeg = "latest"
+uv = "0.13.13"
+just = "1.59.0"
+ffmpeg = "9.1.0"
 
 # Languages
-bun = "latest"
+bun = "1.4.5"
 node = "24.22.2"
-python = "latest"
-rust = "latest"
+python = "3.15.2"
+rust = "1.100.1"
 
-# Agents
+# Agents (kept on latest on purpose)
 opencode = "latest"
 claude = "latest"
 codex = "latest"

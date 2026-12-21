@@ -8,6 +8,9 @@ The system package phase uses sudo.
 | `git/config` | Shared Git settings included from `~/.gitconfig` |
 | `git/ignore` | Global Git ignore patterns |
 | `mise/config.toml` | Global mise tools |
+| `zed/` | Zed settings, symlinked into `~/.config/zed` |
+| `ssh/config.example` | SSH config template; the real `~/.ssh/config` stays local |
+| `phases/` | Setup phases sourced by `setup.sh` (packages, toly, mise, links) |
 | [packages/](packages/README.md) | Pop!_OS package manifests and manual install commands |
 | [agents/AGENTS.md](agents/AGENTS.md) | Shared agent instructions for manual use |
 | [agents/skills/](agents/skills/README.md) | Skill sources and install commands |
@@ -63,6 +66,14 @@ if installed by an older checkout. The copied Git and mise files stay in place.
 To migrate earlier Bash and SSH settings, move anything you still use into your
 local config before removing those blocks. Uninstall also removes the Bash activation block. Installed packages, Flatpaks,
 and mise tools stay in place.
+
+## Linked configs
+
+Each directory in `link_packages` (`phases/links.sh`, today only `zed/`) mirrors
+`$HOME` and has its files symlinked into place, like GNU Stow with `--no-folding`.
+Existing files are moved to `dotfiles/backups/links-*`. `--check` reports files
+that are not linked, and `--uninstall` removes the links. Edit the files in the
+checkout, not through a copy.
 
 ## Agent setup
 
