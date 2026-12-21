@@ -24,6 +24,7 @@ done
 
 work=$(mktemp -d)
 trap 'rm -rf -- "$work"' EXIT
+cp -- "$agents/skills/names.txt" "$work/skill-names"
 backup=
 failed=0
 declare -A seen_skills seen_instructions seen_mcp
@@ -39,26 +40,27 @@ ai_memory() {
 }
 
 stage_skills() {
-  local repo folder file name
+  local folder file name
   local -a files
   mkdir "$work/skills"
   ai_memory install-skills --target-dir "$work/skills"
-  for repo in LemonFace0309/charles-skills JayPokale/Chisle AnEntrypoint/deep-research GoogleChrome/modern-web-guidance; do
-    folder="$work/${repo##*/}"
-    git clone --quiet --depth 1 "https://github.com/$repo.git" "$folder"
-    find "$folder/skills" -name SKILL.md -type f -print0 > "$work/skill-paths"
+  # Own skills live in a private repo. A failed clone must not block the rest.
+  folder="$work/own-skills"
+  if git clone --quiet --depth 1 https://github.com/Lucas-BRT/skills.git "$folder" 2>/dev/null; then
+    find "$folder/skills" -mindepth 2 -maxdepth 2 -name SKILL.md -type f -print0 > "$work/skill-paths"
     mapfile -d '' -t files < "$work/skill-paths"
     for file in "${files[@]}"; do
       name=$(basename -- "${file%/*}")
-      case "$repo:$name" in
-        */charles-skills:charles-*|*/Chisle:chisle|*/deep-research:deep-research|*/modern-web-guidance:modern-web-guidance)
-          mv -- "${file%/*}" "$work/skills/$name" ;;
-      esac
+      [[ -e $work/skills/$name ]] && { printf 'Skipping own skill with duplicate name: %s\n' "$name" >&2; continue; }
+      mv -- "${file%/*}" "$work/skills/$name"
+      printf '%s\n' "$name" >> "$work/skill-names"
     done
-  done
+  else
+    printf '%s\n' 'Could not clone Lucas-BRT/skills; skipping own skills.' >&2
+  fi
   while IFS= read -r name; do
     [[ -f $work/skills/$name/SKILL.md ]] || { printf 'Missing upstream skill: %s\n' "$name" >&2; return 1; }
-  done < "$agents/skills/names.txt"
+  done < "$work/skill-names"
 }
 
 resolve() {
@@ -134,7 +136,7 @@ sync_skills() {
       return 1
     fi
     printf 'Synced %s\n' "$dst"
-  done < "$agents/skills/names.txt"
+  done < "$work/skill-names"
 }
 
 sync_instructions() {

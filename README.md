@@ -68,8 +68,8 @@ and mise tools stay in place.
 
 `./setup.sh --agents-only` applies the same agent configuration without
 running APT, Flatpak, or mise. It requires Toly, mise, the installed agent CLIs,
-`jq`, Git, and curl. It follows Toly's registered profiles, installs skills
-directly from the creators, merges the shared instruction block, and adds
+`jq`, Git, and curl. It follows Toly's registered profiles, installs ai-memory
+skills and your own skills from `Lucas-BRT/skills`, merges the shared instruction block, and adds
 missing MCP entries. Mise provides the ai-memory CLI. Existing MCP entries and
 unrelated skills are preserved.
 Changed files and replaced skills are backed up under `dotfiles/backups`.
