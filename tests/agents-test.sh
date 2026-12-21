@@ -51,14 +51,9 @@ MEMORY
 cat > "$HOME/bin/git" <<'GIT'
 #!/usr/bin/env bash
 set -euo pipefail
-[[ $1 == clone ]]
-while IFS= read -r name; do
-  case "$5:$name" in
-    */charles-skills.git:charles-*|*/Chisle.git:chisle|*/deep-research.git:deep-research|*/modern-web-guidance.git:modern-web-guidance)
-      mkdir -p "$6/skills/$name"
-      printf '# %s\n' "$name" > "$6/skills/$name/SKILL.md" ;;
-  esac
-done < "$TEST_SKILL_NAMES"
+[[ $1 == clone && $5 == https://github.com/Lucas-BRT/skills.git ]]
+mkdir -p "$6/skills/test-own"
+printf '# test-own\n' > "$6/skills/test-own/SKILL.md"
 GIT
 cat > "$HOME/bin/codex" <<'MCP'
 #!/usr/bin/env bash
@@ -88,9 +83,9 @@ grep -q 'test-account' "$HOME/check.log"
 [[ ! -e $HOME/.codex && ! -e $XDG_CONFIG_HOME ]]
 setup > "$HOME/apply.log"
 setup --check
-[[ -f $profile/skills/deep-research/SKILL.md && -L $profile/skills ]]
-[[ -f $codex_profile/skills/chisle/SKILL.md ]]
-[[ -f $profile/skills/modern-web-guidance/SKILL.md && -f $codex_profile/skills/modern-web-guidance/SKILL.md ]]
+[[ -f $profile/skills/test-own/SKILL.md && -L $profile/skills ]]
+[[ -f $codex_profile/skills/test-own/SKILL.md ]]
+[[ ! -e $profile/skills/charles-polish ]]
 grep -Fxq '[mcp_servers.toly_statusline]' "$codex_profile/config.toml"
 grep -q '__statusline-codex test-codex$' "$codex_profile/config.toml"
 jq -e '.userSetting and (.mcpServers.existing.command == "user-tool")

@@ -1,4 +1,4 @@
-# Skill installation links
+# Skill installation
 
 ## ai-memory
 
@@ -8,37 +8,9 @@
 mise --cd / exec github:akitaonrails/ai-memory -- ai-memory install-skills --scope global
 ```
 
-## Charles skills
+## Own skills
 
-[GitHub source](https://github.com/LemonFace0309/charles-skills)
-
-```sh
-npx skills add LemonFace0309/charles-skills --skill '*' -g
-```
-
-## Chisle
-
-[GitHub source](https://github.com/JayPokale/Chisle)
-
-```sh
-npx skills add JayPokale/Chisle --skill chisle -g
-```
-
-## Deep Research
-
-[GitHub source](https://github.com/AnEntrypoint/deep-research)
-
-```sh
-npx skills add AnEntrypoint/deep-research --skill deep-research -g
-```
-
-## Modern Web Guidance
-
-[GitHub source](https://github.com/GoogleChrome/modern-web-guidance)
-
-```sh
-npx skills add GoogleChrome/modern-web-guidance --skill modern-web-guidance -g
-```
-
-`./setup.sh --agents-only` also syncs the skill to registered Toly accounts.
-The skill CLI requires Node.js 22 or later.
+Written in the private repo [Lucas-BRT/skills](https://github.com/Lucas-BRT/skills).
+`./setup.sh --agents-only` clones it and syncs every `skills/<name>/SKILL.md` to
+local agents and registered Toly accounts. A failed clone only skips them.
+`--check` verifies the ai-memory skills in `names.txt`; own skills are checked in that repo.
