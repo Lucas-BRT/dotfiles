@@ -27,6 +27,13 @@ setup --config-only
 [[ $(setup --config-only) == '' ]]
 setup --check
 grep -q 'mise activate bash' "$HOME/.bashrc"
+[[ $(readlink "$HOME/.config/zed/settings.json") == "$root/zed/.config/zed/settings.json" ]]
+rm -- "$HOME/.config/zed/keymap.json"
+printf 'local\n' > "$HOME/.config/zed/keymap.json"
+if setup --check > /dev/null; then exit 1; fi
+setup --config-only > /dev/null
+[[ -L $HOME/.config/zed/keymap.json ]]
+find "$XDG_CONFIG_HOME/dotfiles/backups" -path '*links-*' -name keymap.json | grep -q .
 
 mkdir -p "$HOME/bin"
 cat > "$HOME/bin/mise" <<'MISE'
