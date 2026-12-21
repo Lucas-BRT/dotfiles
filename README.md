@@ -70,7 +70,8 @@ and mise tools stay in place.
 ## Linked configs
 
 Each directory in `link_packages` (`phases/links.sh`, today only `zed/`) mirrors
-`$HOME` and has its files symlinked into place, like GNU Stow with `--no-folding`.
+`$HOME` and is linked with GNU Stow (`--no-folding`), after other tools are
+installed. If `stow` is missing during apply, setup installs it via APT.
 Existing files are moved to `dotfiles/backups/links-*`. `--check` reports files
 that are not linked, and `--uninstall` removes the links. Edit the files in the
 checkout, not through a copy.

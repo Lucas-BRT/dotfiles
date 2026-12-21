@@ -27,7 +27,7 @@ setup --config-only
 [[ $(setup --config-only) == '' ]]
 setup --check
 grep -q 'mise activate bash' "$HOME/.bashrc"
-[[ $(readlink "$HOME/.config/zed/settings.json") == "$root/zed/.config/zed/settings.json" ]]
+[[ $(readlink -f "$HOME/.config/zed/settings.json") == "$(readlink -f "$root/zed/.config/zed/settings.json")" ]]
 rm -- "$HOME/.config/zed/keymap.json"
 printf 'local\n' > "$HOME/.config/zed/keymap.json"
 if setup --check > /dev/null; then exit 1; fi
