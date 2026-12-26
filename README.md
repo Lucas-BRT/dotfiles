@@ -15,6 +15,7 @@ The system package phase uses sudo.
 | [agents/AGENTS.md](agents/AGENTS.md) | Shared agent instructions for manual use |
 | [agents/skills/](agents/skills/README.md) | Skill sources and install commands |
 | [agents/mcp/](agents/mcp/README.md) | MCP configuration templates |
+| [agents/pi-roam/](agents/pi-roam/README.md) | Pi Roam local LLM and search MCP templates |
 
 ## Install
 

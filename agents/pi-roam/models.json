@@ -1,0 +1,18 @@
+{
+  "providers": {
+    "llamacpp-local": {
+      "baseUrl": "http://127.0.0.1:8082/v1",
+      "api": "openai-completions",
+      "apiKey": "no-key",
+      "models": [
+        {
+          "id": "MiniCPM5-15B-A2.5B-brt-lab",
+          "name": "MiniCPM5-15B-A2.5B-brt-lab (14exp, think 512, 64k, cv0.3)",
+          "reasoning": true,
+          "contextWindow": 65536,
+          "maxTokens": 12288
+        }
+      ]
+    }
+  }
+}

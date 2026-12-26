@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "firecrawl": {
+      "command": "/home/USER/.config/pi/server/default/firecrawl-mcp.sh",
+      "args": []
+    },
+    "duckduckgo": {
+      "command": "uvx",
+      "args": ["--from", "duckduckgo-mcp-server", "duckduckgo-mcp-server", "--transport", "stdio"]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+#!/bin/sh
+set -eu
+# Replace with your local key source (never commit the key itself).
+FIRECRAWL_API_KEY="${FIRECRAWL_API_KEY:-$(python3 -c 'import json; print(json.load(open("/path/to/auth.json"))["FIRECRAWL_API_KEY"])')}"
+export FIRECRAWL_API_KEY
+exec npx -y firecrawl-mcp
